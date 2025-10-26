@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+using System.Fabric;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Library;
+using Library.Interfaces;
+using Microsoft.ServiceFabric.Data.Collections;
+using Microsoft.ServiceFabric.Services.Communication.Runtime;
+using Microsoft.ServiceFabric.Services.Remoting.V2.FabricTransport.Runtime;
+using Microsoft.ServiceFabric.Services.Runtime;
+
+namespace DocumentServiceStateful
+{
+    /// <summary>
+    /// An instance of this class is created for each service replica by the Service Fabric runtime.
+    /// </summary>
+    internal sealed class DocumentServiceStateful : StatefulService, IDocumentService
+    {
+        private const string DictionaryName = "FilesDictionary";
+
+        public DocumentServiceStateful(StatefulServiceContext context)
+            : base(context)
+        { }
+
+        /// <summary>
+        /// Optional override to create listeners (e.g., HTTP, Service Remoting, WCF, etc.) for this service replica to handle client or user requests.
+        /// </summary>
+        /// <remarks>
+        /// For more information on service communication, see https://aka.ms/servicefabricservicecommunication
+        /// </remarks>
+        /// <returns>A collection of listeners.</returns>
+        protected override IEnumerable<ServiceReplicaListener> CreateServiceReplicaListeners()
+        {
+            //return new ServiceReplicaListener[0];
+
+
+            return new ServiceReplicaListener[]
+            {
+                new ServiceReplicaListener(context =>
+                    new FabricTransportServiceRemotingListener(context, this), "MyListener")
+            };
+
+        }
+
+        // Dodavanje fajla u reliable dictionary
+        public async Task AddFileAsync(string name, string path)
+        {
+            var dict = await this.StateManager.GetOrAddAsync<IReliableDictionary<string, FileItem>>(DictionaryName);
+
+            using (var tx = this.StateManager.CreateTransaction())
+            {
+                await dict.AddOrUpdateAsync(tx, name, new FileItem(name, path), (key, old) => new FileItem(name, path));
+                await tx.CommitAsync();
+            }
+        }
+        // Vracanje liste fajlova
+        public async Task<List<FileItem>> GetFilesAsync()
+        {
+            var dict = await this.StateManager.GetOrAddAsync<IReliableDictionary<string, FileItem>>(DictionaryName);
+            var result = new List<FileItem>();
+
+            using (var tx = this.StateManager.CreateTransaction())
+            {
+                var allItems = await dict.CreateEnumerableAsync(tx);
+                var enumerator = allItems.GetAsyncEnumerator();
+
+                while (await enumerator.MoveNextAsync(CancellationToken.None))
+                {
+                    result.Add(enumerator.Current.Value);
+                }
+            }
+            return result;
+        }
+
+
+
+        /// <summary>
+        /// This is the main entry point for your service replica.
+        /// This method executes when this replica of your service becomes primary and has write status.
+        /// </summary>
+        /// <param name="cancellationToken">Canceled when Service Fabric needs to shut down this service replica.</param>
+        protected override async Task RunAsync(CancellationToken cancellationToken)
+        {
+            // TODO: Replace the following sample code with your own logic 
+            //       or remove this RunAsync override if it's not needed in your service.
+
+            var myDictionary = await this.StateManager.GetOrAddAsync<IReliableDictionary<string, long>>("myDictionary");
+
+            while (true)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                using (var tx = this.StateManager.CreateTransaction())
+                {
+                    var result = await myDictionary.TryGetValueAsync(tx, "Counter");
+
+                    ServiceEventSource.Current.ServiceMessage(this.Context, "Current Counter Value: {0}",
+                        result.HasValue ? result.Value.ToString() : "Value does not exist.");
+
+                    await myDictionary.AddOrUpdateAsync(tx, "Counter", 0, (key, value) => ++value);
+
+                    // If an exception is thrown before calling CommitAsync, the transaction aborts, all changes are 
+                    // discarded, and nothing is saved to the secondary replicas.
+                    await tx.CommitAsync();
+                }
+
+                await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+            }
+        }
+    }
+}

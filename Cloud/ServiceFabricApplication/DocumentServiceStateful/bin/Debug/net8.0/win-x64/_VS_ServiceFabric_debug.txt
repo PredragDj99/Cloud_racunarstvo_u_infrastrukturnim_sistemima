@@ -1,0 +1,1 @@
+{"ExePath":"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\Packages\\Debugger\\VsDebugLaunchNotify.exe","Arguments":" {f4fcfb74-75c2-4554-9466-0c30d8de4266} -p [ProcessId] -tid [ThreadId]"}

@@ -1,0 +1,53 @@
+﻿@model List<Library.FileItem>
+@{
+    ViewData["Title"] = "Upload Files";
+}
+
+<h2>Upload file</h2>
+
+<form method="post" enctype="multipart/form-data" asp-action="UploadFile">
+    <input type="file" name="file" required />
+    <button type="submit">Send</button>
+</form>
+
+@if (ViewBag.Message != null)
+{
+    <p style="color:green">@ViewBag.Message</p>
+}
+
+<hr />
+
+<h2>Files:</h2>
+@if (Model != null && Model.Count > 0)
+{
+    @foreach (var file in Model)
+    {
+        <li>
+            <p>@file.Name</p>
+            <form method="post" asp-action="Analyze" style="display: flex; gap: 55px;">
+                <input type="hidden" name="fileName" value="@file.Name" />
+                <input type="text" name="question" placeholder="Question..." required />
+                <button type="submit">Analyze</button>
+            </form>
+        </li>
+    }
+}
+else
+{
+    <p>Number of uploaded files is 0.</p>
+}
+
+<hr />
+<h2>Analyze all files</h2>
+<form method="post" asp-action="Analyze">
+    <input type="text" name="question" placeholder="Input question" style="width:400px" required />
+    <button type="submit">Analyze all files like one</button>
+</form>
+
+@if (ViewBag.Answer != null)
+{
+    <div>
+        <label>Answer:</label>
+        <p>@ViewBag.Answer</p>
+    </div>
+}

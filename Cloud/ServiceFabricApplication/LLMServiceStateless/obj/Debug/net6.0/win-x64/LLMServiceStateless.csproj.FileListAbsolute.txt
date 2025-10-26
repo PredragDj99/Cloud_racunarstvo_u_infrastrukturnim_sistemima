@@ -1,0 +1,7 @@
+C:\Users\predr\OneDrive\Radna površina\ServiceFabricApplication\LLMServiceStateless\obj\Debug\net6.0\win-x64\LLMServiceStateless.csproj.AssemblyReference.cache
+C:\Users\predr\OneDrive\Radna površina\ServiceFabricApplication\LLMServiceStateless\obj\Debug\net6.0\win-x64\LLMServiceStateless.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\predr\OneDrive\Radna površina\ServiceFabricApplication\LLMServiceStateless\obj\Debug\net6.0\win-x64\LLMServiceStateless.AssemblyInfoInputs.cache
+C:\Users\predr\OneDrive\Radna površina\ServiceFabricApplication\LLMServiceStateless\obj\Debug\net6.0\win-x64\LLMServiceStateless.AssemblyInfo.cs
+C:\Users\predr\OneDrive\Radna površina\ServiceFabricApplication\LLMServiceStateless\obj\Debug\net6.0\win-x64\LLMServiceStateless.csproj.CoreCompileInputs.cache
+C:\Users\predr\OneDrive\Radna površina\ServiceFabricApplication\LLMServiceStateless\obj\Debug\net6.0\win-x64\LLMServiceStateless.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\predr\OneDrive\Radna površina\ServiceFabricApplication\LLMServiceStateless\obj\Debug\net6.0\win-x64\LLMServiceStateless.MvcApplicationPartsAssemblyInfo.cache

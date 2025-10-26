@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "7X23ocTMC9XqdI3yIwjOdQQKdJUylX3u1dADdAmwTTw=",
+  "Source": "LLMServiceStateless",
+  "BasePath": "_content/LLMServiceStateless",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}
